@@ -1,5 +1,5 @@
 {
-  "key.autoswap.swap": "Поменять выбранные слоты",
-  "key.autoswap.config": "Открыть настройки AutoSwap",
+  "key.autoswap.swap": "Обмен AutoSwap",
+  "key.autoswap.config": "Настройки AutoSwap",
   "category.autoswap": "AutoSwap"
 }

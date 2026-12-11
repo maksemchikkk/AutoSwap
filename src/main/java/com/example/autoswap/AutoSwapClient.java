@@ -27,9 +27,7 @@ public class AutoSwapClient implements ClientModInitializer {
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (configKey.wasPressed()) {
-                if (client.player != null && client.currentScreen == null) {
-                    client.setScreen(new AutoSwapScreen());
-                }
+                if (client.player != null && client.currentScreen == null) client.setScreen(new AutoSwapScreen());
             }
             while (swapKey.wasPressed()) {
                 if (client.player != null && client.currentScreen == null) performSwap(client);
@@ -37,28 +35,44 @@ public class AutoSwapClient implements ClientModInitializer {
         });
     }
 
+    public static String getSwapKeyName() {
+        return swapKey == null ? "F" : swapKey.getBoundKeyLocalizedText().getString();
+    }
+
+    public static void setSwapKey(int keyCode, int scanCode) {
+        if (swapKey == null) return;
+        swapKey.setBoundKey(InputUtil.fromKeyCode(keyCode, scanCode));
+        KeyBinding.updateKeysByCode();
+        MinecraftClient.getInstance().options.write();
+    }
+
     private static void performSwap(MinecraftClient client) {
-        if (client.player == null || client.interactionManager == null) return;
-        if (client.currentScreen != null) return;
-        if (SwapConfig.firstSlot == SwapConfig.secondSlot) {
-            client.player.sendMessage(Text.literal("§cAutoSwap: выбраны одинаковые слоты."), true);
+        if (client.player == null || client.interactionManager == null || client.currentScreen != null) return;
+
+        int a = SwapConfig.firstSlot;
+        int b = SwapConfig.secondSlot;
+        if (!SwapConfig.valid(a) || !SwapConfig.valid(b) || a == b) {
+            client.player.sendMessage(Text.literal("§cAutoSwap: выбери два разных слота в меню O."), true);
             return;
         }
 
         var handler = client.player.playerScreenHandler;
-        // A non-empty carried stack would make the three-click swap unsafe.
         if (!handler.getCursorStack().isEmpty()) {
             client.player.sendMessage(Text.literal("§cAutoSwap: сначала убери предмет с курсора."), true);
             return;
         }
-        int a = SwapConfig.firstSlot;
-        int b = SwapConfig.secondSlot;
-        if (!SwapConfig.valid(a) || !SwapConfig.valid(b)) return;
 
-        // PlayerScreenHandler (syncId 0) remains active while the inventory GUI is closed.
-        // PICKUP A -> PICKUP B -> PICKUP A exchanges any two supported inventory slots.
-        client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
-        client.interactionManager.clickSlot(handler.syncId, b, 0, SlotActionType.PICKUP, client.player);
-        client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
+        // Offhand is swapped through Minecraft's dedicated SWAP action (button 40).
+        // This avoids the old three-click cursor sequence, which could leave the cursor
+        // holding an item or be rejected by a server while the inventory screen is closed.
+        if (a == 45 || b == 45) {
+            int inventorySlot = a == 45 ? b : a;
+            client.interactionManager.clickSlot(handler.syncId, inventorySlot, 40, SlotActionType.SWAP, client.player);
+        } else {
+            // General inventory-to-inventory exchange. The cursor starts and ends empty.
+            client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
+            client.interactionManager.clickSlot(handler.syncId, b, 0, SlotActionType.PICKUP, client.player);
+            client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
+        }
     }
 }

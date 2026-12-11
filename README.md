@@ -1,12 +1,20 @@
-# AutoSwap — Fabric 1.21.4
+# AutoSwap Fabric 1.21.4 (v1.1.0)
 
-## Build on GitHub
-1. Create a new **public or private** GitHub repository.
-2. Upload the contents of this folder (not the folder itself) to the repository.
-3. Open the **Actions** tab and allow workflows if GitHub asks.
-4. Select **Build AutoSwap** and click **Run workflow**, or push a commit.
-5. When the run finishes successfully, open it and download the artifact named
-   `AutoSwap-Fabric-1.21.4` from the **Artifacts** section.
-6. Put the built mod JAR into `.minecraft/mods`.
+Client-side Fabric mod for Minecraft 1.21.4.
 
-Requires Fabric Loader, Fabric API for Minecraft 1.21.4, and Java 21.
+## Controls
+- `F` — exchange the two selected slots without opening the inventory.
+- `O` — open the visual AutoSwap settings screen.
+- In the settings screen, click two inventory cells to select the pair. The offhand is shown separately as **ЛЕВАЯ РУКА**.
+- Click the bind button in the settings screen, then press the key you want to use for swapping.
+
+The configuration is saved to `.minecraft/config/autoswap.properties`. The key binding is saved in Minecraft's normal options.
+
+## Build
+Use Java 21 and Gradle 8.11.1:
+
+```bash
+gradle build
+```
+
+The mod jar is produced in `build/libs/`.

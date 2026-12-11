@@ -1,5 +1,5 @@
 {
-  "key.autoswap.swap": "Swap selected slots",
-  "key.autoswap.config": "Open AutoSwap settings",
+  "key.autoswap.swap": "AutoSwap swap",
+  "key.autoswap.config": "AutoSwap settings",
   "category.autoswap": "AutoSwap"
 }
