@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "id": "autoswap",
+  "version": "${version}",
+  "name": "AutoSwap",
+  "description": "Swap two selected player inventory slots without opening the inventory screen.",
+  "authors": ["AutoSwap"],
+  "environment": "client",
+  "entrypoints": { "client": ["com.example.autoswap.AutoSwapClient"] },
+  "depends": {
+    "fabricloader": ">=0.16.0",
+    "minecraft": "1.21.4",
+    "java": ">=21",
+    "fabric-api": "*"
+  }
+}
