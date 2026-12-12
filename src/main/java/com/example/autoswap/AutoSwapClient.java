@@ -33,6 +33,7 @@ public class AutoSwapClient implements ClientModInitializer {
             if (swapLockTicks > 0 && client.player != null) {
                 blockPlayerControls(client);
                 swapLockTicks--;
+                if (swapLockTicks == 0) restoreHeldKeys(client);
             }
         });
 
@@ -90,6 +91,31 @@ public class AutoSwapClient implements ClientModInitializer {
             client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
             client.interactionManager.clickSlot(handler.syncId, b, 0, SlotActionType.PICKUP, client.player);
             client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
+        }
+    }
+
+    private static void restoreHeldKeys(MinecraftClient client) {
+        // GLFW only emits key-down callbacks on the initial press. After temporarily
+        // suppressing KeyBinding states, rebuild them from the physical keyboard state
+        // so a key held throughout the swap continues working without a new press.
+        long window = client.getWindow().getHandle();
+        var options = client.options;
+        KeyBinding[] keys = {
+                options.forwardKey, options.backKey, options.leftKey, options.rightKey,
+                options.jumpKey, options.sneakKey, options.sprintKey, options.attackKey,
+                options.useKey, options.pickItemKey, options.dropKey, options.inventoryKey,
+                options.swapHandsKey
+        };
+        for (KeyBinding key : keys) restoreKey(window, key);
+        for (KeyBinding key : options.hotbarKeys) restoreKey(window, key);
+    }
+
+    private static void restoreKey(long window, KeyBinding key) {
+        InputUtil.Key bound = key.getBoundKey();
+        if (bound.getCategory() == InputUtil.Type.KEYSYM) {
+            key.setPressed(InputUtil.isKeyPressed(window, bound.getCode()));
+        } else if (bound.getCategory() == InputUtil.Type.MOUSE) {
+            key.setPressed(GLFW.glfwGetMouseButton(window, bound.getCode()) == GLFW.GLFW_PRESS);
         }
     }
 
