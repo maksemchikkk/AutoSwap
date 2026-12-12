@@ -18,6 +18,8 @@ public class AutoSwapClient implements ClientModInitializer {
     private static KeyBinding configKey;
     // Briefly lock gameplay input while the inventory swap is being processed.
     private static int swapLockTicks = 0;
+    private static float lockedYaw;
+    private static float lockedPitch;
 
     @Override
     public void onInitializeClient() {
@@ -73,6 +75,8 @@ public class AutoSwapClient implements ClientModInitializer {
 
         // Lock movement and gameplay actions for the next two client ticks (~100 ms).
         // The lock is applied after validation so failed swaps never freeze the player.
+        lockedYaw = client.player.getYaw();
+        lockedPitch = client.player.getPitch();
         swapLockTicks = 2;
 
         // Offhand is swapped through Minecraft's dedicated SWAP action (button 40).
@@ -109,5 +113,8 @@ public class AutoSwapClient implements ClientModInitializer {
         // Prevent existing momentum from carrying the player during the short lock.
         client.player.setVelocity(0.0, 0.0, 0.0);
         client.player.setSprinting(false);
+        // Discard mouse-look changes as well, keeping the camera fixed during the lock.
+        client.player.setYaw(lockedYaw);
+        client.player.setPitch(lockedPitch);
     }
 }
