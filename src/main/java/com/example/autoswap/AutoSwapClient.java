@@ -111,7 +111,7 @@ public class AutoSwapClient implements ClientModInitializer {
     }
 
     private static void restoreKey(long window, KeyBinding key) {
-        InputUtil.Key bound = key.getBoundKey();
+        InputUtil.Key bound = InputUtil.fromTranslationKey(key.getBoundKeyTranslationKey());
         if (bound.getCategory() == InputUtil.Type.KEYSYM) {
             key.setPressed(InputUtil.isKeyPressed(window, bound.getCode()));
         } else if (bound.getCategory() == InputUtil.Type.MOUSE) {
