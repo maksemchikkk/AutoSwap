@@ -8,68 +8,113 @@ import net.minecraft.text.Text;
 public class AutoSwapScreen extends Screen {
     private static final int CELL = 36;
     private static final int STEP = 40;
-    private int gridX;
-    private int gridY;
-    private int offhandX;
-    private int offhandY;
-    private int pendingSlot = -1;
-    private boolean waitingForKey = false;
+    private static final int PANEL_W = 620;
+    private static final int PANEL_H = 390;
 
-    public AutoSwapScreen() { super(Text.literal("AutoSwap")); }
+    private int left, top, inventoryX, inventoryY, offhandX, offhandY;
+    private int pendingSlot = -1;
+    private boolean waitingForKey;
+
+    public AutoSwapScreen() {
+        super(Text.literal("AutoSwap"));
+    }
 
     @Override
     protected void init() {
-        gridX = width / 2 - 218;
-        gridY = (height - 360) / 2 + 75;
-        offhandX = gridX + 9 * STEP + 28;
-        offhandY = gridY + STEP;
+        left = (width - PANEL_W) / 2;
+        top = (height - PANEL_H) / 2;
+        inventoryX = left + 24;
+        inventoryY = top + 112;
+        offhandX = left + 420;
+        offhandY = top + 232;
     }
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
         renderBackground(ctx, mouseX, mouseY, delta);
 
-        int panelW = 540;
-        int panelH = 360;
-        int left = (width - panelW) / 2;
-        int top = (height - panelH) / 2;
-        ctx.fill(left, top, left + panelW, top + panelH, 0xF0181B24);
-        ctx.fill(left, top, left + panelW, top + 2, 0xFF8B5CF6);
-        ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 20, top + 15, 0xFFFFFFFF, false);
-        ctx.drawText(textRenderer, Text.literal("Выбери два слота инвентаря для обмена"), left + 20, top + 34, 0xFFB8C0D4, false);
+        // Main window and restrained violet accent, inspired by compact ClickGUI layouts.
+        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF0101219);
+        ctx.fill(left, top, left + PANEL_W, top + 3, 0xFF8B5CF6);
+        ctx.fill(left, top + 3, left + PANEL_W, top + 58, 0xFF191C27);
+        ctx.fill(left + 1, top + 57, left + PANEL_W - 1, top + 58, 0xFF303544);
 
-        ctx.drawText(textRenderer, Text.literal("ИНВЕНТАРЬ"), gridX, gridY - 20, 0xFFE2E8F0, false);
-        // Main inventory rows (handler slots 9-35).
+        ctx.drawText(textRenderer, Text.literal("A"), left + 22, top + 17, 0xFFB99AFF, true);
+        ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 42, top + 15, 0xFFFFFFFF, true);
+        ctx.drawText(textRenderer, Text.literal("INVENTORY SWAP MODULE"), left + 42, top + 32, 0xFF8992A7, false);
+
+        String state = SwapConfig.enabled ? "ENABLED" : "DISABLED";
+        int stateColor = SwapConfig.enabled ? 0xFF65D6A6 : 0xFFFF7777;
+        ctx.fill(left + PANEL_W - 118, top + 16, left + PANEL_W - 22, top + 42,
+                SwapConfig.enabled ? 0xFF203C35 : 0xFF40272D);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(state),
+                left + PANEL_W - 70, top + 25, stateColor);
+
+        // Inventory area.
+        ctx.drawText(textRenderer, Text.literal("ИНВЕНТАРЬ"), inventoryX, top + 82, 0xFFE5E9F2, true);
+        ctx.drawText(textRenderer, Text.literal("Выбери два слота для обмена"), inventoryX + 104,
+                top + 82, 0xFF8992A7, false);
+        ctx.fill(inventoryX - 7, inventoryY - 7, inventoryX + 9 * STEP - 4,
+                inventoryY + 3 * STEP + 53, 0xFF1A1E29);
+
         for (int slot = 9; slot <= 35; slot++) {
             int index = slot - 9;
-            drawSlot(ctx, slot, gridX + (index % 9) * STEP, gridY + (index / 9) * STEP, mouseX, mouseY);
+            drawSlot(ctx, slot, inventoryX + (index % 9) * STEP,
+                    inventoryY + (index / 9) * STEP, mouseX, mouseY);
         }
-        ctx.drawText(textRenderer, Text.literal("ПАНЕЛЬ БЫСТРОГО ДОСТУПА"), gridX, gridY + 3 * STEP + 2, 0xFF9AA4B8, false);
+
+        ctx.drawText(textRenderer, Text.literal("БЫСТРЫЙ ДОСТУП"), inventoryX,
+                inventoryY + 3 * STEP + 7, 0xFF8992A7, false);
         for (int slot = 36; slot <= 44; slot++) {
             int index = slot - 36;
-            drawSlot(ctx, slot, gridX + index * STEP, gridY + 3 * STEP + 20, mouseX, mouseY);
+            drawSlot(ctx, slot, inventoryX + index * STEP,
+                    inventoryY + 3 * STEP + 25, mouseX, mouseY);
         }
 
-        ctx.drawText(textRenderer, Text.literal("ЛЕВАЯ РУКА"), offhandX - 6, gridY - 20, 0xFFE2E8F0, false);
-        drawSlot(ctx, 45, offhandX, offhandY, mouseX, mouseY);
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("OFF"), offhandX + CELL / 2, offhandY + CELL + 6, 0xFFB8C0D4);
+        // Settings column.
+        int sx = left + 412;
+        int sw = 184;
+        ctx.fill(sx, top + 78, sx + sw, top + 300, 0xFF1A1E29);
+        ctx.drawText(textRenderer, Text.literal("НАСТРОЙКИ"), sx + 14, top + 92, 0xFFE5E9F2, true);
 
-        int infoY = top + panelH - 82;
-        ctx.fill(left + 18, infoY, left + panelW - 18, infoY + 1, 0xFF343B4B);
-        String aName = slotName(SwapConfig.firstSlot);
-        String bName = slotName(SwapConfig.secondSlot);
-        ctx.drawText(textRenderer, Text.literal("A  " + aName), left + 22, infoY + 10, 0xFF60D6A5, false);
-        ctx.drawText(textRenderer, Text.literal("B  " + bName), left + 22, infoY + 27, 0xFFFFB86B, false);
+        ctx.drawText(textRenderer, Text.literal("СОСТОЯНИЕ"), sx + 14, top + 121, 0xFF8992A7, false);
+        int toggleY = top + 138;
+        boolean toggleHover = inside(mouseX, mouseY, sx + 14, toggleY, sw - 28, 32);
+        ctx.fill(sx + 14, toggleY, sx + sw - 14, toggleY + 32,
+                toggleHover ? 0xFF303748 : 0xFF252B38);
+        ctx.drawText(textRenderer, Text.literal(SwapConfig.enabled ? "AutoSwap включён" : "AutoSwap выключен"),
+                sx + 23, toggleY + 11, SwapConfig.enabled ? 0xFF65D6A6 : 0xFFFF8585, false);
+        ctx.fill(sx + sw - 42, toggleY + 10, sx + sw - 23, toggleY + 22,
+                SwapConfig.enabled ? 0xFF398D70 : 0xFF555D6D);
+        int knobX = SwapConfig.enabled ? sx + sw - 31 : sx + sw - 41;
+        ctx.fill(knobX, toggleY + 11, knobX + 9, toggleY + 21, 0xFFFFFFFF);
 
-        int keyX = left + panelW - 178;
-        int keyY = infoY + 8;
-        boolean keyHover = inside(mouseX, mouseY, keyX, keyY, 154, 28);
-        ctx.fill(keyX, keyY, keyX + 154, keyY + 28, waitingForKey ? 0xFF5B3C99 : keyHover ? 0xFF343B4B : 0xFF252B37);
+        ctx.drawText(textRenderer, Text.literal("КЛАВИША ОБМЕНА"), sx + 14, top + 185, 0xFF8992A7, false);
+        int bindY = top + 202;
+        boolean bindHover = inside(mouseX, mouseY, sx + 14, bindY, sw - 28, 34);
+        ctx.fill(sx + 14, bindY, sx + sw - 14, bindY + 34,
+                waitingForKey ? 0xFF49366F : bindHover ? 0xFF303748 : 0xFF252B38);
         ctx.drawCenteredTextWithShadow(textRenderer,
-                Text.literal(waitingForKey ? "Нажми клавишу..." : "БИНД: " + AutoSwapClient.getSwapKeyName()),
-                keyX + 77, keyY + 9, 0xFFFFFFFF);
+                Text.literal(waitingForKey ? "НАЖМИ КЛАВИШУ" : AutoSwapClient.getSwapKeyName()),
+                sx + sw / 2, bindY + 12, 0xFFFFFFFF);
 
-        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Нажми O, чтобы открыть меню. Нажми выбранный бинд в игре для обмена."), width / 2, top + panelH - 22, 0xFF9AA4B8);
+        ctx.drawText(textRenderer, Text.literal("ПАРА СЛОТОВ"), sx + 14, top + 252, 0xFF8992A7, false);
+        ctx.drawText(textRenderer, Text.literal("A  " + shortName(SwapConfig.firstSlot)), sx + 14,
+                top + 270, 0xFF65D6A6, false);
+        ctx.drawText(textRenderer, Text.literal("B  " + shortName(SwapConfig.secondSlot)), sx + 14,
+                top + 286, 0xFFFFB86B, false);
+
+        // Dedicated offhand tile, separate from the player inventory grid.
+        ctx.drawText(textRenderer, Text.literal("ЛЕВАЯ РУКА"), offhandX - 3, top + 205, 0xFFE5E9F2, true);
+        drawSlot(ctx, 45, offhandX, offhandY, mouseX, mouseY);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("OFFHAND"),
+                offhandX + CELL / 2, offhandY + CELL + 7, 0xFF8992A7);
+
+        ctx.fill(left + 20, top + PANEL_H - 42, left + PANEL_W - 20, top + PANEL_H - 41, 0xFF303544);
+        ctx.drawText(textRenderer, Text.literal("ЛКМ: выбрать слот   •   Выбери A и B для обмена"),
+                left + 22, top + PANEL_H - 27, 0xFF8992A7, false);
+        ctx.drawText(textRenderer, Text.literal("O — открыть меню"),
+                left + PANEL_W - 142, top + PANEL_H - 27, 0xFF8992A7, false);
         super.render(ctx, mouseX, mouseY, delta);
     }
 
@@ -78,8 +123,10 @@ public class AutoSwapScreen extends Screen {
         boolean selectedB = slot == SwapConfig.secondSlot;
         boolean pending = slot == pendingSlot;
         boolean hover = inside(mouseX, mouseY, x, y, CELL, CELL);
-        int fill = pending ? 0xFF51417C : selectedA ? 0xFF245A4B : selectedB ? 0xFF72502D : hover ? 0xFF343D4D : 0xFF252B37;
-        int edge = pending ? 0xFFB69CFF : selectedA ? 0xFF60D6A5 : selectedB ? 0xFFFFB86B : 0xFF454D5D;
+        int fill = pending ? 0xFF49366F : selectedA ? 0xFF20483D :
+                selectedB ? 0xFF59402A : hover ? 0xFF343C4D : 0xFF252B38;
+        int edge = pending ? 0xFFB99AFF : selectedA ? 0xFF65D6A6 :
+                selectedB ? 0xFFFFB86B : 0xFF41495A;
         ctx.fill(x, y, x + CELL, y + CELL, edge);
         ctx.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, fill);
         ItemStack stack = getStack(slot);
@@ -88,8 +135,8 @@ public class AutoSwapScreen extends Screen {
             ctx.drawStackOverlay(textRenderer, stack, x + 10, y + 9);
         }
         if (selectedA || selectedB || pending) {
-            String marker = pending ? "..." : selectedA ? "A" : "B";
-            ctx.drawText(textRenderer, Text.literal(marker), x + 2, y + 2, 0xFFFFFFFF, true);
+            String marker = pending ? "…" : selectedA ? "A" : "B";
+            ctx.drawText(textRenderer, Text.literal(marker), x + 3, y + 2, 0xFFFFFFFF, true);
         }
         if (hover && !stack.isEmpty()) ctx.drawItemTooltip(textRenderer, stack, mouseX, mouseY);
     }
@@ -97,16 +144,17 @@ public class AutoSwapScreen extends Screen {
     private ItemStack getStack(int handlerSlot) {
         if (client == null || client.player == null) return ItemStack.EMPTY;
         if (handlerSlot == 45) return client.player.getOffHandStack();
-        if (handlerSlot >= 36 && handlerSlot <= 44) return client.player.getInventory().getStack(handlerSlot - 36);
+        if (handlerSlot >= 36 && handlerSlot <= 44)
+            return client.player.getInventory().getStack(handlerSlot - 36);
         return client.player.getInventory().getStack(handlerSlot);
     }
 
-    private String slotName(int slot) {
+    private String shortName(int slot) {
         if (slot == 45) return "Левая рука";
         ItemStack stack = getStack(slot);
-        String item = stack.isEmpty() ? "Пусто" : stack.getName().getString();
-        if (slot >= 36 && slot <= 44) return "Хотбар " + (slot - 35) + " · " + item;
-        return "Инвентарь · " + item;
+        String name = stack.isEmpty() ? "Пусто" : stack.getName().getString();
+        if (slot >= 36 && slot <= 44) return "Хотбар " + (slot - 35) + " · " + name;
+        return name.length() > 18 ? name.substring(0, 17) + "…" : name;
     }
 
     private boolean inside(double mx, double my, int x, int y, int w, int h) {
@@ -121,11 +169,14 @@ public class AutoSwapScreen extends Screen {
             choose(slot);
             return true;
         }
-        int panelW = 540;
-        int left = (width - panelW) / 2;
-        int infoY = (height - 360) / 2 + 360 - 82;
-        int keyX = left + panelW - 178;
-        if (inside(mouseX, mouseY, keyX, infoY + 8, 154, 28)) {
+
+        int sx = left + 412;
+        if (inside(mouseX, mouseY, sx + 14, top + 138, 156, 32)) {
+            SwapConfig.enabled = !SwapConfig.enabled;
+            SwapConfig.save();
+            return true;
+        }
+        if (inside(mouseX, mouseY, sx + 14, top + 202, 156, 34)) {
             waitingForKey = true;
             return true;
         }
@@ -135,15 +186,14 @@ public class AutoSwapScreen extends Screen {
     private int slotAt(double mx, double my) {
         for (int slot = 9; slot <= 35; slot++) {
             int index = slot - 9;
-            int x = gridX + (index % 9) * STEP;
-            int y = gridY + (index / 9) * STEP;
+            int x = inventoryX + (index % 9) * STEP;
+            int y = inventoryY + (index / 9) * STEP;
             if (inside(mx, my, x, y, CELL, CELL)) return slot;
         }
         for (int slot = 36; slot <= 44; slot++) {
             int index = slot - 36;
-            int x = gridX + index * STEP;
-            int y = gridY + 3 * STEP + 20;
-            if (inside(mx, my, x, y, CELL, CELL)) return slot;
+            if (inside(mx, my, inventoryX + index * STEP,
+                    inventoryY + 3 * STEP + 25, CELL, CELL)) return slot;
         }
         if (inside(mx, my, offhandX, offhandY, CELL, CELL)) return 45;
         return -1;
