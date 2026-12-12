@@ -59,6 +59,7 @@ public class AutoSwapClient implements ClientModInitializer {
     }
 
     private static void performSwap(MinecraftClient client) {
+        if (!SwapConfig.enabled) return;
         if (client.player == null || client.interactionManager == null || client.currentScreen != null || swapLockTicks > 0) return;
 
         int a = SwapConfig.firstSlot;
