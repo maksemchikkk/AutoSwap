@@ -6,8 +6,8 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.text.Text;
 
 public class AutoSwapScreen extends Screen {
-    private static final int CELL = 36;
-    private static final int STEP = 40;
+    private static final int CELL = 32;
+    private static final int STEP = 36;
     private static final int PANEL_W = 620;
     private static final int PANEL_H = 390;
 
@@ -25,8 +25,8 @@ public class AutoSwapScreen extends Screen {
         top = (height - PANEL_H) / 2;
         inventoryX = left + 24;
         inventoryY = top + 112;
-        offhandX = left + 420;
-        offhandY = top + 232;
+        offhandX = left + 356;
+        offhandY = top + 245;
     }
 
     @Override
@@ -34,9 +34,13 @@ public class AutoSwapScreen extends Screen {
         // Keep the 3D world visible and sharp behind the ClickGUI; do not draw the vanilla blur/dim overlay.
 
         // Main window and restrained violet accent, inspired by compact ClickGUI layouts.
-        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xA60B0D12);
+        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0x8C10141C);
+        ctx.fill(left, top, left + PANEL_W, top + 1, 0xA06B8DCE);
+        ctx.fill(left, top + PANEL_H - 1, left + PANEL_W, top + PANEL_H, 0x805B6578);
+        ctx.fill(left, top, left + 1, top + PANEL_H, 0x805B6578);
+        ctx.fill(left + PANEL_W - 1, top, left + PANEL_W, top + PANEL_H, 0x805B6578);
         ctx.fill(left, top, left + PANEL_W, top + 2, 0xFF6B7280);
-        ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0x801B1D22);
+        ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0x60404B60);
         ctx.fill(left + 1, top + 64, left + PANEL_W - 1, top + 65, 0xFF55585F);
 
         ctx.drawText(textRenderer, Text.literal("Modules"), left + 20, top + 13, 0xFFFFFFFF, true);
@@ -61,7 +65,7 @@ public class AutoSwapScreen extends Screen {
         ctx.drawText(textRenderer, Text.literal("Выбери два слота для обмена"), inventoryX + 104,
                 top + 82, 0xFF8992A7, false);
         ctx.fill(inventoryX - 7, inventoryY - 7, inventoryX + 9 * STEP - 4,
-                inventoryY + 3 * STEP + 53, 0xD91B1D22);
+                inventoryY + 3 * STEP + 70, 0x282B3442);
 
         for (int slot = 9; slot <= 35; slot++) {
             int index = slot - 9;
@@ -80,7 +84,7 @@ public class AutoSwapScreen extends Screen {
         // Settings column.
         int sx = left + 412;
         int sw = 184;
-        ctx.fill(sx, top + 78, sx + sw, top + 300, 0x801A1E29);
+        ctx.fill(sx, top + 78, sx + sw, top + 300, 0x50343D4D);
         ctx.drawText(textRenderer, Text.literal("НАСТРОЙКИ"), sx + 14, top + 92, 0xFFE5E9F2, true);
 
         ctx.drawText(textRenderer, Text.literal("СОСТОЯНИЕ"), sx + 14, top + 121, 0xFF8992A7, false);
@@ -111,10 +115,10 @@ public class AutoSwapScreen extends Screen {
                 top + 286, 0xFF6FA4FF, false);
 
         // Dedicated offhand tile, separate from the player inventory grid.
-        ctx.drawText(textRenderer, Text.literal("ЛЕВАЯ РУКА"), offhandX - 3, top + 205, 0xFFE5E9F2, true);
+        ctx.drawText(textRenderer, Text.literal("ЛЕВАЯ РУКА"), offhandX - 3, top + 218, 0xFFE5E9F2, true);
         drawSlot(ctx, 45, offhandX, offhandY, mouseX, mouseY);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("OFFHAND"),
-                offhandX + CELL / 2, offhandY + CELL + 7, 0xFF8992A7);
+                offhandX + CELL / 2, offhandY + CELL + 7, 0xFFB8C2D6);
 
         ctx.fill(left + 20, top + PANEL_H - 42, left + PANEL_W - 20, top + PANEL_H - 41, 0xFF303544);
         ctx.drawText(textRenderer, Text.literal("ЛКМ: выбрать слот   •   Выбери A и B для обмена"),
@@ -130,7 +134,7 @@ public class AutoSwapScreen extends Screen {
         boolean pending = slot == pendingSlot;
         boolean hover = inside(mouseX, mouseY, x, y, CELL, CELL);
         int fill = pending ? 0xA049366F : selectedA ? 0xA0183A70 :
-                selectedB ? 0xFF183A70 : hover ? 0xFF343C4D : 0xFF252B38;
+                selectedB ? 0xFF183A70 : hover ? 0xC0343C4D : 0x8A252B38;
         int edge = pending ? 0xFFB99AFF : selectedA ? 0xFF65D6A6 :
                 selectedB ? 0xFFFFB86B : 0xB050535B;
         ctx.fill(x, y, x + CELL, y + CELL, edge);
