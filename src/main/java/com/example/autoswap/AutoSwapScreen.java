@@ -91,7 +91,7 @@ public class AutoSwapScreen extends Screen {
             String marker = pending ? "..." : selectedA ? "A" : "B";
             ctx.drawText(textRenderer, Text.literal(marker), x + 2, y + 2, 0xFFFFFFFF, true);
         }
-        if (hover && !stack.isEmpty()) ctx.drawTooltip(textRenderer, stack, mouseX, mouseY);
+        if (hover && !stack.isEmpty()) ctx.drawItemTooltip(textRenderer, stack, mouseX, mouseY);
     }
 
     private ItemStack getStack(int handlerSlot) {
