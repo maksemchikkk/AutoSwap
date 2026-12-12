@@ -31,12 +31,12 @@ public class AutoSwapScreen extends Screen {
 
     @Override
     public void render(DrawContext ctx, int mouseX, int mouseY, float delta) {
-        renderBackground(ctx, mouseX, mouseY, delta);
+        // Keep the 3D world visible and sharp behind the ClickGUI; do not draw the vanilla blur/dim overlay.
 
         // Main window and restrained violet accent, inspired by compact ClickGUI layouts.
-        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xE6090B10);
+        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xA60B0D12);
         ctx.fill(left, top, left + PANEL_W, top + 2, 0xFF6B7280);
-        ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0xD91B1D22);
+        ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0x801B1D22);
         ctx.fill(left + 1, top + 64, left + PANEL_W - 1, top + 65, 0xFF55585F);
 
         ctx.drawText(textRenderer, Text.literal("Modules"), left + 20, top + 13, 0xFFFFFFFF, true);
@@ -44,7 +44,7 @@ public class AutoSwapScreen extends Screen {
         ctx.drawText(textRenderer, Text.literal("Friends"), left + 145, top + 13, 0xFFB8BBC2, false);
         ctx.drawText(textRenderer, Text.literal("AutoSwap"), left + 208, top + 13, 0xFFB8BBC2, false);
         ctx.fill(left + 18, top + 31, left + 82, top + 33, 0xFF4D8DFF);
-        ctx.fill(left + 184, top + 37, left + 436, top + 58, 0xFF101216);
+        ctx.fill(left + 184, top + 37, left + 436, top + 58, 0x80101216);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Search"), left + 310, top + 43, 0xFF8B8E96);
         ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 22, top + 76, 0xFFFFFFFF, true);
         ctx.drawText(textRenderer, Text.literal("INVENTORY SWAP MODULE"), left + 22, top + 90, 0xFF9A9DA5, false);
@@ -80,14 +80,14 @@ public class AutoSwapScreen extends Screen {
         // Settings column.
         int sx = left + 412;
         int sw = 184;
-        ctx.fill(sx, top + 78, sx + sw, top + 300, 0xFF1A1E29);
+        ctx.fill(sx, top + 78, sx + sw, top + 300, 0x801A1E29);
         ctx.drawText(textRenderer, Text.literal("НАСТРОЙКИ"), sx + 14, top + 92, 0xFFE5E9F2, true);
 
         ctx.drawText(textRenderer, Text.literal("СОСТОЯНИЕ"), sx + 14, top + 121, 0xFF8992A7, false);
         int toggleY = top + 138;
         boolean toggleHover = inside(mouseX, mouseY, sx + 14, toggleY, sw - 28, 32);
         ctx.fill(sx + 14, toggleY, sx + sw - 14, toggleY + 32,
-                toggleHover ? 0xFF34373E : 0xFF25272D);
+                toggleHover ? 0xA034373E : 0x7A25272D);
         ctx.drawText(textRenderer, Text.literal(SwapConfig.enabled ? "AutoSwap включён" : "AutoSwap выключен"),
                 sx + 23, toggleY + 11, SwapConfig.enabled ? 0xFF65D6A6 : 0xFFFF8585, false);
         ctx.fill(sx + sw - 42, toggleY + 10, sx + sw - 23, toggleY + 22,
@@ -99,7 +99,7 @@ public class AutoSwapScreen extends Screen {
         int bindY = top + 202;
         boolean bindHover = inside(mouseX, mouseY, sx + 14, bindY, sw - 28, 34);
         ctx.fill(sx + 14, bindY, sx + sw - 14, bindY + 34,
-                waitingForKey ? 0xFF234B89 : bindHover ? 0xFF303748 : 0xFF252B38);
+                waitingForKey ? 0xFF234B89 : bindHover ? 0xA0303748 : 0x70252B38);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 Text.literal(waitingForKey ? "НАЖМИ КЛАВИШУ" : AutoSwapClient.getSwapKeyName()),
                 sx + sw / 2, bindY + 12, 0xFFFFFFFF);
@@ -129,10 +129,10 @@ public class AutoSwapScreen extends Screen {
         boolean selectedB = slot == SwapConfig.secondSlot;
         boolean pending = slot == pendingSlot;
         boolean hover = inside(mouseX, mouseY, x, y, CELL, CELL);
-        int fill = pending ? 0xFF49366F : selectedA ? 0xFF183A70 :
+        int fill = pending ? 0xA049366F : selectedA ? 0xA0183A70 :
                 selectedB ? 0xFF183A70 : hover ? 0xFF343C4D : 0xFF252B38;
         int edge = pending ? 0xFFB99AFF : selectedA ? 0xFF65D6A6 :
-                selectedB ? 0xFFFFB86B : 0xFF50535B;
+                selectedB ? 0xFFFFB86B : 0xB050535B;
         ctx.fill(x, y, x + CELL, y + CELL, edge);
         ctx.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, fill);
         ItemStack stack = getStack(slot);
