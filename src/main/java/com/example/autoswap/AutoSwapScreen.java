@@ -34,28 +34,28 @@ public class AutoSwapScreen extends Screen {
         renderBackground(ctx, mouseX, mouseY, delta);
 
         // Main window and restrained violet accent, inspired by compact ClickGUI layouts.
-        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xF0101219);
-        ctx.fill(left, top, left + PANEL_W, top + 3, 0xFF8B5CF6);
-        ctx.fill(left, top + 3, left + PANEL_W, top + 58, 0xFF191C27);
-        ctx.fill(left + 1, top + 57, left + PANEL_W - 1, top + 58, 0xFF303544);
+        ctx.fill(left, top, left + PANEL_W, top + PANEL_H, 0xE6090B10);
+        ctx.fill(left, top, left + PANEL_W, top + 2, 0xFF6B7280);
+        ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0xD91B1D22);
+        ctx.fill(left + 1, top + 64, left + PANEL_W - 1, top + 65, 0xFF55585F);
 
-        ctx.drawText(textRenderer, Text.literal("A"), left + 22, top + 17, 0xFFB99AFF, true);
-        ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 42, top + 15, 0xFFFFFFFF, true);
-        ctx.drawText(textRenderer, Text.literal("INVENTORY SWAP MODULE"), left + 42, top + 32, 0xFF8992A7, false);
+        ctx.drawText(textRenderer, Text.literal("Modules"), left + 20, top + 13, 0xFFFFFFFF, true);\n        ctx.drawText(textRenderer, Text.literal("Configs"), left + 82, top + 13, 0xFFB8BBC2, false);\n        ctx.drawText(textRenderer, Text.literal("Friends"), left + 145, top + 13, 0xFFB8BBC2, false);\n        ctx.drawText(textRenderer, Text.literal("AutoSwap"), left + 208, top + 13, 0xFFB8BBC2, false);\n        ctx.fill(left + 18, top + 31, left + 82, top + 33, 0xFF4D8DFF);\n        ctx.fill(left + 184, top + 37, left + 436, top + 58, 0xFF101216);\n        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Search"), left + 310, top + 43, 0xFF8B8E96);
+        ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 22, top + 76, 0xFFFFFFFF, true);
+        ctx.drawText(textRenderer, Text.literal("INVENTORY SWAP MODULE"), left + 22, top + 90, 0xFF9A9DA5, false);
 
         String state = SwapConfig.enabled ? "ENABLED" : "DISABLED";
-        int stateColor = SwapConfig.enabled ? 0xFF65D6A6 : 0xFFFF7777;
-        ctx.fill(left + PANEL_W - 118, top + 16, left + PANEL_W - 22, top + 42,
+        int stateColor = SwapConfig.enabled ? 0xFF6FA4FF : 0xFFFF7777;
+        ctx.fill(left + PANEL_W - 118, top + 75, left + PANEL_W - 22, top + 99,
                 SwapConfig.enabled ? 0xFF203C35 : 0xFF40272D);
         ctx.drawCenteredTextWithShadow(textRenderer, Text.literal(state),
-                left + PANEL_W - 70, top + 25, stateColor);
+                left + PANEL_W - 70, top + 82, stateColor);
 
         // Inventory area.
         ctx.drawText(textRenderer, Text.literal("ИНВЕНТАРЬ"), inventoryX, top + 82, 0xFFE5E9F2, true);
         ctx.drawText(textRenderer, Text.literal("Выбери два слота для обмена"), inventoryX + 104,
                 top + 82, 0xFF8992A7, false);
         ctx.fill(inventoryX - 7, inventoryY - 7, inventoryX + 9 * STEP - 4,
-                inventoryY + 3 * STEP + 53, 0xFF1A1E29);
+                inventoryY + 3 * STEP + 53, 0xD91B1D22);
 
         for (int slot = 9; slot <= 35; slot++) {
             int index = slot - 9;
@@ -81,7 +81,7 @@ public class AutoSwapScreen extends Screen {
         int toggleY = top + 138;
         boolean toggleHover = inside(mouseX, mouseY, sx + 14, toggleY, sw - 28, 32);
         ctx.fill(sx + 14, toggleY, sx + sw - 14, toggleY + 32,
-                toggleHover ? 0xFF303748 : 0xFF252B38);
+                toggleHover ? 0xFF34373E : 0xFF25272D);
         ctx.drawText(textRenderer, Text.literal(SwapConfig.enabled ? "AutoSwap включён" : "AutoSwap выключен"),
                 sx + 23, toggleY + 11, SwapConfig.enabled ? 0xFF65D6A6 : 0xFFFF8585, false);
         ctx.fill(sx + sw - 42, toggleY + 10, sx + sw - 23, toggleY + 22,
@@ -93,7 +93,7 @@ public class AutoSwapScreen extends Screen {
         int bindY = top + 202;
         boolean bindHover = inside(mouseX, mouseY, sx + 14, bindY, sw - 28, 34);
         ctx.fill(sx + 14, bindY, sx + sw - 14, bindY + 34,
-                waitingForKey ? 0xFF49366F : bindHover ? 0xFF303748 : 0xFF252B38);
+                waitingForKey ? 0xFF234B89 : bindHover ? 0xFF303748 : 0xFF252B38);
         ctx.drawCenteredTextWithShadow(textRenderer,
                 Text.literal(waitingForKey ? "НАЖМИ КЛАВИШУ" : AutoSwapClient.getSwapKeyName()),
                 sx + sw / 2, bindY + 12, 0xFFFFFFFF);
@@ -102,7 +102,7 @@ public class AutoSwapScreen extends Screen {
         ctx.drawText(textRenderer, Text.literal("A  " + shortName(SwapConfig.firstSlot)), sx + 14,
                 top + 270, 0xFF65D6A6, false);
         ctx.drawText(textRenderer, Text.literal("B  " + shortName(SwapConfig.secondSlot)), sx + 14,
-                top + 286, 0xFFFFB86B, false);
+                top + 286, 0xFF6FA4FF, false);
 
         // Dedicated offhand tile, separate from the player inventory grid.
         ctx.drawText(textRenderer, Text.literal("ЛЕВАЯ РУКА"), offhandX - 3, top + 205, 0xFFE5E9F2, true);
@@ -123,10 +123,10 @@ public class AutoSwapScreen extends Screen {
         boolean selectedB = slot == SwapConfig.secondSlot;
         boolean pending = slot == pendingSlot;
         boolean hover = inside(mouseX, mouseY, x, y, CELL, CELL);
-        int fill = pending ? 0xFF49366F : selectedA ? 0xFF20483D :
-                selectedB ? 0xFF59402A : hover ? 0xFF343C4D : 0xFF252B38;
+        int fill = pending ? 0xFF49366F : selectedA ? 0xFF183A70 :
+                selectedB ? 0xFF183A70 : hover ? 0xFF343C4D : 0xFF252B38;
         int edge = pending ? 0xFFB99AFF : selectedA ? 0xFF65D6A6 :
-                selectedB ? 0xFFFFB86B : 0xFF41495A;
+                selectedB ? 0xFFFFB86B : 0xFF50535B;
         ctx.fill(x, y, x + CELL, y + CELL, edge);
         ctx.fill(x + 1, y + 1, x + CELL - 1, y + CELL - 1, fill);
         ItemStack stack = getStack(slot);
