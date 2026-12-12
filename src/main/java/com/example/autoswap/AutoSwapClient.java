@@ -74,11 +74,11 @@ public class AutoSwapClient implements ClientModInitializer {
             return;
         }
 
-        // Lock movement and gameplay actions for the next two client ticks (~100 ms).
+        // Lock movement and gameplay actions for the next four client ticks (~200 ms).
         // The lock is applied after validation so failed swaps never freeze the player.
         lockedYaw = client.player.getYaw();
         lockedPitch = client.player.getPitch();
-        swapLockTicks = 2;
+        swapLockTicks = 4;
 
         // Offhand is swapped through Minecraft's dedicated SWAP action (button 40).
         // This avoids the old three-click cursor sequence, which could leave the cursor
