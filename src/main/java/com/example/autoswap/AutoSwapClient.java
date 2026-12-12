@@ -16,6 +16,8 @@ public class AutoSwapClient implements ClientModInitializer {
     public static final Logger LOGGER = LoggerFactory.getLogger("autoswap");
     private static KeyBinding swapKey;
     private static KeyBinding configKey;
+    // Briefly lock gameplay input while the inventory swap is being processed.
+    private static int swapLockTicks = 0;
 
     @Override
     public void onInitializeClient() {
@@ -24,6 +26,13 @@ public class AutoSwapClient implements ClientModInitializer {
                 "key.autoswap.swap", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_F, "category.autoswap"));
         configKey = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.autoswap.config", InputUtil.Type.KEYSYM, GLFW.GLFW_KEY_O, "category.autoswap"));
+
+        ClientTickEvents.START_CLIENT_TICK.register(client -> {
+            if (swapLockTicks > 0 && client.player != null) {
+                blockPlayerControls(client);
+                swapLockTicks--;
+            }
+        });
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
             while (configKey.wasPressed()) {
@@ -47,7 +56,7 @@ public class AutoSwapClient implements ClientModInitializer {
     }
 
     private static void performSwap(MinecraftClient client) {
-        if (client.player == null || client.interactionManager == null || client.currentScreen != null) return;
+        if (client.player == null || client.interactionManager == null || client.currentScreen != null || swapLockTicks > 0) return;
 
         int a = SwapConfig.firstSlot;
         int b = SwapConfig.secondSlot;
@@ -62,6 +71,10 @@ public class AutoSwapClient implements ClientModInitializer {
             return;
         }
 
+        // Lock movement and gameplay actions for the next two client ticks (~100 ms).
+        // The lock is applied after validation so failed swaps never freeze the player.
+        swapLockTicks = 2;
+
         // Offhand is swapped through Minecraft's dedicated SWAP action (button 40).
         // This avoids the old three-click cursor sequence, which could leave the cursor
         // holding an item or be rejected by a server while the inventory screen is closed.
@@ -74,5 +87,27 @@ public class AutoSwapClient implements ClientModInitializer {
             client.interactionManager.clickSlot(handler.syncId, b, 0, SlotActionType.PICKUP, client.player);
             client.interactionManager.clickSlot(handler.syncId, a, 0, SlotActionType.PICKUP, client.player);
         }
+    }
+
+    private static void blockPlayerControls(MinecraftClient client) {
+        var options = client.options;
+        options.forwardKey.setPressed(false);
+        options.backKey.setPressed(false);
+        options.leftKey.setPressed(false);
+        options.rightKey.setPressed(false);
+        options.jumpKey.setPressed(false);
+        options.sneakKey.setPressed(false);
+        options.sprintKey.setPressed(false);
+        options.attackKey.setPressed(false);
+        options.useKey.setPressed(false);
+        options.pickItemKey.setPressed(false);
+        options.dropKey.setPressed(false);
+        options.inventoryKey.setPressed(false);
+        options.swapHandsKey.setPressed(false);
+        for (KeyBinding key : options.hotbarKeys) key.setPressed(false);
+
+        // Prevent existing momentum from carrying the player during the short lock.
+        client.player.setVelocity(0.0, 0.0, 0.0);
+        client.player.setSprinting(false);
     }
 }
