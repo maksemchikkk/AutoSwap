@@ -39,7 +39,13 @@ public class AutoSwapScreen extends Screen {
         ctx.fill(left, top + 2, left + PANEL_W, top + 65, 0xD91B1D22);
         ctx.fill(left + 1, top + 64, left + PANEL_W - 1, top + 65, 0xFF55585F);
 
-        ctx.drawText(textRenderer, Text.literal("Modules"), left + 20, top + 13, 0xFFFFFFFF, true);\n        ctx.drawText(textRenderer, Text.literal("Configs"), left + 82, top + 13, 0xFFB8BBC2, false);\n        ctx.drawText(textRenderer, Text.literal("Friends"), left + 145, top + 13, 0xFFB8BBC2, false);\n        ctx.drawText(textRenderer, Text.literal("AutoSwap"), left + 208, top + 13, 0xFFB8BBC2, false);\n        ctx.fill(left + 18, top + 31, left + 82, top + 33, 0xFF4D8DFF);\n        ctx.fill(left + 184, top + 37, left + 436, top + 58, 0xFF101216);\n        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Search"), left + 310, top + 43, 0xFF8B8E96);
+        ctx.drawText(textRenderer, Text.literal("Modules"), left + 20, top + 13, 0xFFFFFFFF, true);
+        ctx.drawText(textRenderer, Text.literal("Configs"), left + 82, top + 13, 0xFFB8BBC2, false);
+        ctx.drawText(textRenderer, Text.literal("Friends"), left + 145, top + 13, 0xFFB8BBC2, false);
+        ctx.drawText(textRenderer, Text.literal("AutoSwap"), left + 208, top + 13, 0xFFB8BBC2, false);
+        ctx.fill(left + 18, top + 31, left + 82, top + 33, 0xFF4D8DFF);
+        ctx.fill(left + 184, top + 37, left + 436, top + 58, 0xFF101216);
+        ctx.drawCenteredTextWithShadow(textRenderer, Text.literal("Search"), left + 310, top + 43, 0xFF8B8E96);
         ctx.drawText(textRenderer, Text.literal("AUTOSWAP"), left + 22, top + 76, 0xFFFFFFFF, true);
         ctx.drawText(textRenderer, Text.literal("INVENTORY SWAP MODULE"), left + 22, top + 90, 0xFF9A9DA5, false);
 
